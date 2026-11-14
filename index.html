@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="বাংলাদেশ আয়কর ক্যালকুলেটর এবং স্বয়ংক্রিয় আইটি-৩০ (IT-30) হিসাব সহায়িকা — ধাপভিত্তিক কর, ৭৫% ঘাটতি, ধারা ১৭৩ ও সরল সুদের হিসাব।">
+    <meta name="theme-color" content="#022C22">
+    <!-- Open Graph / GitHub Pages Social Preview Metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="বাংলাদেশ আয়কর ও আইটি-৩০ ক্যালকুলেটর">
+    <meta property="og:description" content="ধাপভিত্তিক আয়কর নির্ণয় এবং ৭৫% ঘাটতি, ধারা ১৭৩ ও সরল সুদসহ স্বয়ংক্রিয় আইটি-৩০ হিসাব।">
+    <!-- Inline SVG Favicon for GitHub Pages (zero external asset dependencies) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064E3B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%236EE7B7'%3E%E0%A7%B3%3C/text%3E%3C/svg%3E">
+    <title>বাংলাদেশ আয়কর ক্যালকুলেটর | Income Tax & IT-30 Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Hind Siliguri, Plus Jakarta Sans & JetBrains Mono Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --surface-bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --emerald-deep: #064E3B;
+            --emerald-primary: #059669;
+        }
+
+        body {
+            background-color: var(--surface-bg);
+            color: #0F172A;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tabular-nums-strict {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Prevent iOS Safari zoom-on-focus and improve touch target ergonomics on mobile */
+        @media (max-width: 640px) {
+            input[type="number"],
+            input[type="date"],
+            select {
+                font-size: 16px !important;
+                min-height: 48px;
+            }
+            button, a[role="button"] {
+                min-height: 44px;
+            }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Clean input number spinner styling */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.4;
+        }
+
+        /* Hero subtle architectural dot pattern */
+        .hero-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom print stylesheet for clean PDF & paper reports */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+            }
+            .hero-header, form, .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            section.print-card {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #CBD5E1 !important;
+                box-shadow: none !important;
+                border-radius: 12px !important;
+                margin-bottom: 20px !important;
+                page-break-inside: avoid;
+            }
+            .print-card-inner {
+                background: #F8FAFC !important;
+                border: 1px solid #E2E8F0 !important;
+                box-shadow: none !important;
+            }
+            .print-border {
+                border-color: #CBD5E1 !important;
+            }
+            .print-highlight-tax {
+                color: #BE123C !important;
+            }
+            .print-highlight-exempt {
+                color: #047857 !important;
+            }
+            input, select {
+                border: none !important;
+                background: transparent !important;
+                color: #0F172A !important;
+                padding: 0 !important;
+                appearance: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Hind Siliguri', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        emeraldDeep: {
+                            800: '#065F46',
+                            900: '#064E3B',
+                            950: '#022C22',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+                        'elevated': '0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-600 selection:text-white overflow-x-hidden">
+
+    <!-- Refined Minimalist Hero Header -->
+    <header class="hero-header no-print relative overflow-hidden bg-gradient-to-br from-emeraldDeep-950 via-emeraldDeep-900 to-slate-900 text-white border-b border-emerald-800/40">
+        <div class="hero-pattern absolute inset-0 opacity-60 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>বাংলাদেশ আয়কর ও আইটি-৩০ হিসাব সহায়িকা</span>
+                    </div>
+                    <p class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white leading-snug">
+                        আয়কর ও আইটি-৩০ ক্যালকুলেটর
+                    </p>
+                </div>
+
+                <!-- Mobile-Friendly Quick Navigation & Print Pill Bar -->
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full md:w-auto shrink-0">
+                    <a href="#income-tax-section" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/15 text-xs font-semibold text-white transition duration-200">
+                        <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+                        <span>আয়কর ক্যালকুলেটর</span>
+                    </a>
+                    <a href="#it30" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/15 text-xs font-semibold text-white transition duration-200">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
+                        <span>IT-30</span>
+                    </a>
+                    <button type="button" onclick="window.print()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-300 text-emeraldDeep-950 font-bold text-xs shadow-lg shadow-emerald-950/30 transition duration-200 cursor-pointer">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container (Stacked Full-Width Vertical Layout) -->
+    <main id="calculator" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-6 sm:space-y-10">
+
+        <!-- SECTION 1: আয়কর ক্যালকুলেটর -->
+        <section id="income-tax-section" class="print-card bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-8 lg:p-10 shadow-elevated transition-all duration-300 space-y-6 sm:space-y-7">
+            <!-- Section Header (Bangla Heading Only) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-5 border-b border-slate-100 print-border gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-700 shadow-sm no-print shrink-0">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                        আয়কর ক্যালকুলেটর
+                    </h2>
+                </div>
+
+                <div class="no-print flex items-center gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="window.print()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 text-slate-700 hover:text-emerald-800 bg-slate-50 hover:bg-emerald-50/80 rounded-xl border border-slate-200 hover:border-emerald-300 transition duration-200 cursor-pointer" title="প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 1 Inputs Form -->
+            <form id="taxForm" onsubmit="handleCalculate(event)" class="space-y-6 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Assessment Year Dropdown -->
+                    <div class="space-y-2">
+                        <label for="assessmentYear" class="block text-sm font-semibold text-slate-800">
+                            করবর্ষ
+                        </label>
+                        <div class="relative group">
+                            <select id="assessmentYear" onchange="syncIT30AssessmentYear(); handleCalculate();" class="block w-full px-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200 cursor-pointer">
+                                <option value="2026-2027" selected>২০২৬–২০২৭</option>
+                                <option value="2025-2026">২০২৫–২০২৬</option>
+                                <option value="2024-2025">২০২৪–২০২৫</option>
+                                <option value="2023-2024">২০২৩–২০২৪</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-400 group-hover:text-slate-600 transition">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Taxpayer Category Dropdown -->
+                    <div class="space-y-2">
+                        <label for="taxpayerCategory" class="block text-sm font-semibold text-slate-800">
+                            করদাতার শ্রেণি
+                        </label>
+                        <div class="relative group">
+                            <select id="taxpayerCategory" onchange="handleCalculate()" class="block w-full px-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200 cursor-pointer">
+                                <option value="general" selected>সাধারণ করদাতা</option>
+                                <option value="female_senior">নারী ও ৬৫ বছর বা ততোর্ধ্ব জ্যেষ্ঠ নাগরিক</option>
+                                <option value="disabled">শারীরিক প্রতিবন্ধী করদাতা</option>
+                                <option value="third_gender">তৃতীয় লিঙ্গের করদাতা</option>
+                                <option value="freedom_fighter">গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা</option>
+                                <option value="july_fighter">গেজেটভুক্ত জুলাই যোদ্ধা (২০২৬–২৭ থেকে)</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-400 group-hover:text-slate-600 transition">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="julyFighterNote" class="hidden mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-2 leading-relaxed">
+                            বিঃদ্রঃ গেজেটভুক্ত জুলাই যোদ্ধা ক্যাটাগরি ২০২৬–২০২৭ করবর্ষ থেকে প্রযোজ্য। পূর্ববর্তী করবর্ষের জন্য সাধারণ করদাতার করমুক্ত সীমা (৳ ৩,৫০,০০০) প্রযোজ্য হবে।
+                        </p>
+                    </div>
+
+                    <!-- Disabled Dependents Count Input -->
+                    <div class="space-y-2">
+                        <label for="disabledChildrenCount" class="flex items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+                            <span>প্রতিবন্ধী পোষ্যের সংখ্যা</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold shrink-0">+৳ ৫০,০০০ / জন</span>
+                        </label>
+                        <input type="number" id="disabledChildrenCount" value="0" min="0" step="1" oninput="handleCalculate()" onchange="handleCalculate()"
+                            class="tabular-nums-strict block w-full px-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200">
+                    </div>
+
+                    <!-- Total Annual Taxable Income Input -->
+                    <div class="space-y-2">
+                        <label for="totalIncome" class="block text-sm font-semibold text-slate-800">
+                            মোট বার্ষিক করযোগ্য আয়
+                        </label>
+                        <div class="relative rounded-xl">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-emerald-700 font-bold text-base">
+                                ৳
+                            </div>
+                            <input type="number" id="totalIncome" inputmode="decimal" placeholder="উদাহরণ: 8750344" min="0" step="any" oninput="handleCalculate()" onchange="handleCalculate()"
+                                class="tabular-nums-strict block w-full pl-9 pr-14 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-base sm:text-lg font-bold transition duration-200">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400 text-xs font-semibold">
+                                টাকা
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Action Buttons (Calculate + Reset Button) -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                    <button type="submit" class="flex-1 py-3.5 px-6 bg-gradient-to-r from-emeraldDeep-900 via-emerald-800 to-emerald-700 hover:from-emerald-800 hover:to-emerald-600 text-white font-semibold rounded-xl shadow-md shadow-emerald-900/15 hover:shadow-lg hover:shadow-emerald-900/20 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition-all duration-200 flex items-center justify-center gap-2 text-sm sm:text-base tracking-wide cursor-pointer active:scale-[0.99]">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        <span>কর গণনা করুন</span>
+                    </button>
+                    <button type="button" onclick="handleReset()" class="py-3.5 px-5 bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-700 hover:text-rose-700 font-semibold rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]" title="সকল তথ্য পুনরায় সেট করুন">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>পুনরায় সেট করুন</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Summary & Slab Breakdown Output -->
+            <div class="pt-6 border-t border-slate-100 print-border space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="selectedCategoryBadge" class="inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-emerald-900 font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        করবর্ষ: ২০২৬–২০২৭ | সাধারণ করদাতা
+                    </span>
+                </div>
+
+                <!-- Summary Metrics Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
+                    <div class="print-card-inner bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 transition duration-200 hover:border-slate-300">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">মোট বার্ষিক করযোগ্য আয়</span>
+                        </div>
+                        <div id="displayTotalIncome" class="tabular-nums-strict text-xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 sm:mt-2 tracking-tight break-words">৳ ০</div>
+                    </div>
+
+                    <div class="print-card-inner bg-gradient-to-br from-rose-50/70 via-white to-amber-50/40 border border-rose-200/80 rounded-2xl p-4 sm:p-5 relative overflow-hidden transition duration-200 hover:border-rose-300">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-rose-600 to-amber-500 no-print"></div>
+                        <div class="flex items-center justify-between pl-1">
+                            <span class="text-xs font-semibold text-slate-700">সর্বমোট প্রদেয় আয়কর</span>
+                        </div>
+                        <div id="displayTaxPayable" class="tabular-nums-strict text-xl sm:text-3xl font-extrabold text-rose-700 print-highlight-tax mt-1.5 sm:mt-2 pl-1 tracking-tight break-words">৳ ০</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Tax Slab Breakdown Table -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">ধাপভিত্তিক করের বিবরণী</span>
+                        <span class="sm:hidden text-[11px] text-slate-400">ডানে স্ক্রল করুন →</span>
+                    </div>
+                    
+                    <div id="slabContainer" class="overflow-x-auto -mx-1 sm:mx-0 rounded-2xl border border-slate-200/90 print-border bg-white shadow-soft">
+                        <div class="p-6 sm:p-8 text-center text-slate-500 text-sm">
+                            আপনার মোট বার্ষিক করযোগ্য আয় ও করদাতার শ্রেণি প্রদান করলে ধাপভিত্তিক বিস্তারিত হিসাব এখানে স্বয়ংক্রিয়ভাবে দেখাবে।
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: IT-30 Calculator (Stacked Full Width Below Section 1) -->
+        <section id="it30" class="print-card bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-8 lg:p-10 shadow-elevated transition-all duration-300 space-y-6 sm:space-y-7">
+            <!-- Section 2 Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-5 border-b border-slate-100 print-border gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-700 shadow-sm no-print shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                        IT-30 Calculator
+                    </h2>
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-semibold no-print self-start sm:self-auto">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>স্বয়ংক্রিয় হিসাব</span>
+                </span>
+            </div>
+
+            <div class="space-y-6">
+                <!-- 1. Assessment Year Dropdown -->
+                <div class="space-y-2">
+                    <label for="it30AssessmentYear" class="block text-sm font-semibold text-slate-800">
+                        ১. করবর্ষ
+                    </label>
+                    <div class="relative group">
+                        <select id="it30AssessmentYear" onchange="calculateIT30()" class="block w-full px-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200 cursor-pointer">
+                            <option value="2026-2027" selected>২০২৬–২০২৭</option>
+                            <option value="2025-2026">২০২৫–২০২৬</option>
+                            <option value="2024-2025">২০২৪–২০২৫</option>
+                            <option value="2023-2024">২০২৩–২০২৪</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-400 group-hover:text-slate-600 transition no-print">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 & 3: Tax payable after rebate & surcharge, and Tax paid before -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 2. Tax payable after rebate and surcharge -->
+                    <div class="space-y-2">
+                        <label for="taxAfterRebate" class="block text-sm font-semibold text-slate-800 leading-snug">
+                            ২. রেয়াত ও সারচার্জ পরবর্তী প্রদেয় কর
+                        </label>
+                        <div class="relative rounded-xl">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 font-bold text-sm">৳</div>
+                            <input type="number" id="taxAfterRebate" inputmode="decimal" placeholder="০" step="any" min="0" oninput="calculateIT30()" onchange="calculateIT30()" 
+                                class="tabular-nums-strict block w-full pl-9 pr-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm sm:text-base font-bold transition duration-200">
+                        </div>
+                    </div>
+
+                    <!-- 3. Tax paid before (source tax, advance tax etc.) -->
+                    <div class="space-y-2">
+                        <label for="taxPaidAdvance" class="block text-sm font-semibold text-slate-800 leading-snug">
+                            ৩. পূর্বেই পরিশোধিত কর (উৎস কর, অগ্রিম কর ইত্যাদি)
+                        </label>
+                        <div class="relative rounded-xl">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 font-bold text-sm">৳</div>
+                            <input type="number" id="taxPaidAdvance" inputmode="decimal" placeholder="০" step="any" min="0" oninput="calculateIT30()" onchange="calculateIT30()" 
+                                class="tabular-nums-strict block w-full pl-9 pr-4 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm sm:text-base font-bold transition duration-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 & 5: 75% of Tax Payable and Shortage of 75% -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 4. 75% of Tax Payable after rebate & surcharge -->
+                    <div class="print-card-inner bg-slate-50 border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between gap-2 transition duration-200 hover:border-slate-300">
+                        <div class="space-y-0.5">
+                            <span class="text-sm font-bold text-slate-800 block">
+                                ৪. প্রদেয় করের ৭৫% পরিমাণ
+                            </span>
+                            <span class="text-xs text-slate-500 block">রেয়াত ও সারচার্জ পরবর্তী প্রদেয় করের ৭৫% হিসাবকৃত অংশ</span>
+                        </div>
+                        <div id="displaySeventyFivePercentTax" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-slate-900 pt-1">
+                            ৳ ০
+                        </div>
+                    </div>
+
+                    <!-- 5. Shortage of 75% (75% tax minus tax paid before) -->
+                    <div class="print-card-inner bg-slate-50 border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between gap-2 transition duration-200 hover:border-slate-300">
+                        <div class="space-y-0.5">
+                            <span class="text-sm font-bold text-slate-800 block">
+                                ৫. ৭৫% এর তুলনায় ঘাটতি
+                            </span>
+                            <span class="text-xs text-slate-500 block">প্রদেয় করের ৭৫% পরিমাণ থেকে পূর্বেই পরিশোধিত কর বাদ দিয়ে নির্ণীত</span>
+                        </div>
+                        <div id="displayShortageOf75" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-slate-800 pt-1">
+                            ৳ ০
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Grid for Assessment Date, Tax Paid u/s 173, Return Submission Date -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Assessment Date -->
+                    <div class="space-y-2">
+                        <label for="assessmentDate" class="block text-sm font-semibold text-slate-800 leading-snug">
+                            ৬(ক). কর নির্ধারণের তারিখ
+                        </label>
+                        <input type="date" id="assessmentDate" oninput="calculateIT30()" onchange="calculateIT30()" 
+                            class="block w-full px-3.5 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200 cursor-pointer">
+                    </div>
+
+                    <!-- Tax paid with return (u/s 173) -->
+                    <div class="space-y-2">
+                        <label for="taxPaidSec173" class="block text-sm font-semibold text-slate-800 leading-snug">
+                            ৬(খ). ধারা ১৭৩ অনুযায়ী প্রদত্ত কর
+                        </label>
+                        <div class="relative rounded-xl">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 font-bold text-sm">৳</div>
+                            <input type="number" id="taxPaidSec173" inputmode="decimal" placeholder="০" step="any" min="0" oninput="calculateIT30()" onchange="calculateIT30()" 
+                                class="tabular-nums-strict block w-full pl-8 pr-3.5 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-bold transition duration-200">
+                        </div>
+                    </div>
+
+                    <!-- Return Submission Date -->
+                    <div class="space-y-2">
+                        <label for="returnSubmissionDate" class="block text-sm font-semibold text-slate-800 leading-snug">
+                            ৬(গ). রিটার্ন দাখিলের তারিখ
+                        </label>
+                        <input type="date" id="returnSubmissionDate" oninput="calculateIT30()" onchange="calculateIT30()" 
+                            class="block w-full px-3.5 py-3 bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-200 hover:border-slate-300 focus:border-emerald-600 rounded-xl text-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 text-sm font-semibold transition duration-200 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- 7. Auto-calculated Interest Part-1 (Calculated on Shortage of 75%) -->
+                <div>
+                    <div class="print-card-inner bg-amber-50/50 border border-amber-200/90 rounded-2xl p-5 space-y-2.5 transition duration-200 hover:border-amber-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="space-y-0.5">
+                                <span class="text-sm font-bold text-amber-950 block">
+                                    ৭. সুদ অংশ-১ <span class="text-xs text-amber-800/80 font-normal ml-1">(বার্ষিক ১০% সরল সুদ)</span>
+                                </span>
+                                <span class="text-xs text-slate-600 block">৭৫% এর তুলনায় ঘাটতি অর্থের ওপর পূর্ববর্তী অর্থবছরের ১ জুলাই হতে রিটার্ন দাখিলের পূর্বদিন পর্যন্ত বার্ষিক ১০% হারে সরল সুদ</span>
+                            </div>
+                            <div id="displayInterestPart1" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-amber-700 print-highlight-tax shrink-0">
+                                ৳ ০
+                            </div>
+                        </div>
+                        <div id="interestBreakdownNote" class="text-xs text-slate-600 pt-2.5 border-t border-amber-200/70 print-border leading-relaxed">
+                            সুদ গণনার সময়কাল দেখতে রিটার্ন দাখিলের তারিখ নির্বাচন করুন।
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Auto-calculated Remaining Tax After u/s 173 Payment (75% tax - [tax paid before + tax paid u/s 173]) -->
+                <div>
+                    <div class="print-card-inner bg-slate-50 border border-slate-200/90 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition duration-200 hover:border-slate-300">
+                        <div class="space-y-0.5">
+                            <span class="text-sm font-bold text-slate-800 block">
+                                ৮. ধারা ১৭৩ পরিশোধের পর অবশিষ্ট কর
+                            </span>
+                            <span class="text-xs text-slate-500 block">প্রদেয় করের ৭৫% পরিমাণ থেকে পূর্বেই পরিশোধিত কর ও ধারা ১৭৩ অনুযায়ী প্রদত্ত করের সমষ্টি বাদ দিয়ে নির্ণীত</span>
+                        </div>
+                        <div id="displayAmountAfter173" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-slate-800">
+                            ৳ ০
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. Auto-calculated Interest Part-2 (Calculated on Remaining Tax After u/s 173) -->
+                <div>
+                    <div class="print-card-inner bg-orange-50/45 border border-orange-200/90 rounded-2xl p-5 space-y-2.5 transition duration-200 hover:border-orange-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="space-y-0.5">
+                                <span class="text-sm font-bold text-orange-950 block">
+                                    ৯. সুদ অংশ-২ <span class="text-xs text-orange-800/80 font-normal ml-1">(বার্ষিক ১০% সরল সুদ)</span>
+                                </span>
+                                <span class="text-xs text-slate-600 block">ধারা ১৭৩ পরিশোধের পর অবশিষ্ট করের ওপর রিটার্ন দাখিল হতে কর নির্ধারণের তারিখ পর্যন্ত বার্ষিক ১০% হারে সরল সুদ (সর্বোচ্চ ২ বছর সীমা প্রযোজ্য)</span>
+                            </div>
+                            <div id="displayInterestPart2" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-orange-700 print-highlight-tax shrink-0">
+                                ৳ ০
+                            </div>
+                        </div>
+                        <div id="interestPart2BreakdownNote" class="text-xs text-slate-600 pt-2.5 border-t border-orange-200/70 print-border leading-relaxed">
+                            সুদ অংশ-২ গণনার জন্য রিটার্ন দাখিলের তারিখ ও কর নির্ধারণের তারিখ নির্বাচন করুন।
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10(a). Total Interest Summary -->
+                <div>
+                    <div class="print-card-inner bg-rose-50/50 border border-rose-200/90 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition duration-200 hover:border-rose-300">
+                        <div class="space-y-0.5">
+                            <span class="text-sm font-bold text-rose-950 block">
+                                সর্বমোট সুদ <span class="text-xs text-rose-800/80 font-normal ml-1">(সুদ অংশ-১ ও সুদ অংশ-২ এর সমষ্টি)</span>
+                            </span>
+                            <span id="totalInterestFormulaNote" class="text-xs text-slate-600 block">সুদ অংশ-১ (৳ ০) + সুদ অংশ-২ (৳ ০)</span>
+                        </div>
+                        <div id="displayTotalInterest" class="tabular-nums-strict text-xl sm:text-2xl font-extrabold text-rose-700 print-highlight-tax">
+                            ৳ ০
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10(b). Grand Total Summary -->
+                <div>
+                    <div class="print-card-inner bg-gradient-to-r from-emeraldDeep-950 via-emeraldDeep-900 to-slate-900 border border-emerald-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                        <div class="space-y-1">
+                            <span class="text-base font-bold text-white block">
+                                সর্বমোট প্রদেয় / গ্র্যান্ড টোটাল <span class="text-xs text-emerald-300 font-normal ml-1">(অবশিষ্ট কর ও সর্বমোট সুদের সমষ্টি)</span>
+                            </span>
+                            <span id="grandTotalFormulaNote" class="text-xs text-emerald-100/80 block">ধারা ১৭৩ পরবর্তী অবশিষ্ট কর (৳ ০) + সর্বমোট সুদ (৳ ০)</span>
+                        </div>
+                        <div id="displayGrandTotal" class="tabular-nums-strict text-xl sm:text-3xl font-extrabold text-emerald-300 print-highlight-tax tracking-tight break-words">
+                            ৳ ০
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IT-30 Bottom Action Buttons (Reset & Print/Save PDF) -->
+                <div class="no-print flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3.5 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="handleIT30Reset()" class="py-3 px-5 bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-700 hover:text-rose-700 font-semibold rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]" title="আইটি-৩০ তথ্য পুনরায় সেট করুন">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>পুনরায় সেট করুন</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="py-3 px-6 bg-gradient-to-r from-emeraldDeep-900 via-emerald-800 to-emerald-700 hover:from-emerald-800 hover:to-emerald-600 text-white font-semibold rounded-xl shadow-md shadow-emerald-900/15 hover:shadow-lg hover:shadow-emerald-900/20 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]" title="হিসাব প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Calculation Logic -->
+    <script>
+        let currentCalculatedTax = 0;
+
+        // Convert English digits to Bengali digits (০-৯)
+        function toBanglaNumeral(input) {
+            const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(input).replace(/\d/g, digit => banglaDigits[digit]);
+        }
+
+        // Format currency in Indian/Bangladeshi comma style with Taka symbol
+        function formatMoneyBangla(amount) {
+            const roundedAmount = Math.round(amount * 100) / 100;
+            const formattedEn = Number(roundedAmount).toLocaleString('en-IN');
+            return '৳ ' + toBanglaNumeral(formattedEn);
+        }
+
+        // Format UTC date in Bangla only (e.g., ১ জুলাই, ২০২২)
+        function formatBanglaDate(dateObj) {
+            const monthsBn = [
+                'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+                'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+            ];
+            const dayNum = dateObj.getUTCDate();
+            const monthIdx = dateObj.getUTCMonth();
+            const yearNum = dateObj.getUTCFullYear();
+
+            const dayBn = toBanglaNumeral(dayNum);
+            const yearBn = toBanglaNumeral(yearNum);
+            return `${dayBn} ${monthsBn[monthIdx]}, ${yearBn}`;
+        }
+
+        // Determine base tax-free exemption limit by Assessment Year and Category
+        function getExemptThreshold(ay, category) {
+            if (ay === '2026-2027') {
+                switch (category) {
+                    case 'female_senior': return 450000;
+                    case 'disabled':
+                    case 'third_gender': return 525000;
+                    case 'freedom_fighter':
+                    case 'july_fighter': return 550000;
+                    case 'general':
+                    default: return 400000;
+                }
+            } else {
+                // 2025-2026, 2024-2025, 2023-2024
+                switch (category) {
+                    case 'female_senior': return 400000;
+                    case 'disabled':
+                    case 'third_gender': return 475000;
+                    case 'freedom_fighter': return 500000;
+                    case 'july_fighter': return 350000; // Defaults to General 350,000 before 2026-27
+                    case 'general':
+                    default: return 350000;
+                }
+            }
+        }
+
+        // Keep IT-30 Assessment Year synced when Section 1 Assessment Year changes
+        function syncIT30AssessmentYear() {
+            const mainAY = document.getElementById('assessmentYear').value;
+            document.getElementById('it30AssessmentYear').value = mainAY;
+        }
+
+        // Reset all fields and calculations back to default
+        function handleReset() {
+            document.getElementById('assessmentYear').value = '2026-2027';
+            document.getElementById('taxpayerCategory').value = 'general';
+            document.getElementById('disabledChildrenCount').value = '0';
+            document.getElementById('totalIncome').value = '';
+            handleCalculate();
+            handleIT30Reset();
+        }
+
+        // Reset only IT-30 section fields back to default
+        function handleIT30Reset() {
+            const mainAY = document.getElementById('assessmentYear').value || '2026-2027';
+            document.getElementById('it30AssessmentYear').value = mainAY;
+            document.getElementById('taxAfterRebate').value = '';
+            document.getElementById('taxPaidAdvance').value = '';
+            document.getElementById('assessmentDate').value = '';
+            document.getElementById('taxPaidSec173').value = '';
+            document.getElementById('returnSubmissionDate').value = '';
+            calculateIT30();
+        }
+
+        // Section 1: Progressive Tax Slab Calculation
+        function handleCalculate(e) {
+            if (e) e.preventDefault();
+            
+            const ay = document.getElementById('assessmentYear').value;
+            const aySelect = document.getElementById('assessmentYear');
+            const ayText = aySelect.options[aySelect.selectedIndex].text;
+            const categoryValue = document.getElementById('taxpayerCategory').value;
+            const categorySelect = document.getElementById('taxpayerCategory');
+            const categoryText = categorySelect.options[categorySelect.selectedIndex].text;
+            const disabledCount = Math.max(0, parseInt(document.getElementById('disabledChildrenCount').value) || 0);
+            const incomeInput = document.getElementById('totalIncome').value;
+            const income = Math.max(0, parseFloat(incomeInput) || 0);
+
+            // Show note if July Fighter is chosen for an Assessment Year earlier than 2026-2027
+            const julyNote = document.getElementById('julyFighterNote');
+            if (categoryValue === 'july_fighter' && ay !== '2026-2027') {
+                julyNote.classList.remove('hidden');
+            } else {
+                julyNote.classList.add('hidden');
+            }
+
+            document.getElementById('displayTotalIncome').innerText = formatMoneyBangla(income);
+            
+            let categoryBadgeText = `করবর্ষ: ${ayText} | ${categoryText}`;
+            if (disabledCount > 0) {
+                categoryBadgeText += ` (নির্ভরশীল: ${toBanglaNumeral(disabledCount)} জন)`;
+            }
+            document.getElementById('selectedCategoryBadge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${categoryBadgeText}`;
+
+            const baseExempt = getExemptThreshold(ay, categoryValue);
+            const totalExempt = baseExempt + (disabledCount * 50000);
+
+            let slabs = [];
+
+            if (ay === '2026-2027') {
+                slabs = [
+                    { nameBn: `প্রথম ${formatMoneyBangla(totalExempt)} পর্যন্ত (করমুক্ত সীমা)`, limit: totalExempt, rate: 0 },
+                    { nameBn: 'পরবর্তী ৩,০০,০০০ টাকা পর্যন্ত', limit: 300000, rate: 0.10 },
+                    { nameBn: 'পরবর্তী ৪,০০,০০০ টাকা পর্যন্ত', limit: 400000, rate: 0.15 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.20 },
+                    { nameBn: 'পরবর্তী ২০,০০,০০০ টাকা পর্যন্ত', limit: 2000000, rate: 0.25 },
+                    { nameBn: 'অবশিষ্ট মোট আয়ের উপর', limit: Infinity, rate: 0.30 }
+                ];
+            } else if (ay === '2025-2026') {
+                slabs = [
+                    { nameBn: `প্রথম ${formatMoneyBangla(totalExempt)} পর্যন্ত (করমুক্ত সীমা)`, limit: totalExempt, rate: 0 },
+                    { nameBn: 'পরবর্তী ১,০০,০০০ টাকা পর্যন্ত', limit: 100000, rate: 0.05 },
+                    { nameBn: 'পরবর্তী ৪,০০,০০০ টাকা পর্যন্ত', limit: 400000, rate: 0.10 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.15 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.20 },
+                    { nameBn: 'পরবর্তী ২০,০০,০০০ টাকা পর্যন্ত', limit: 2000000, rate: 0.25 },
+                    { nameBn: 'অবশিষ্ট মোট আয়ের উপর', limit: Infinity, rate: 0.30 }
+                ];
+            } else if (ay === '2024-2025') {
+                slabs = [
+                    { nameBn: `প্রথম ${formatMoneyBangla(totalExempt)} পর্যন্ত (করমুক্ত সীমা)`, limit: totalExempt, rate: 0 },
+                    { nameBn: 'পরবর্তী ১,০০,০০০ টাকা পর্যন্ত', limit: 100000, rate: 0.05 },
+                    { nameBn: 'পরবর্তী ৪,০০,০০০ টাকা পর্যন্ত', limit: 400000, rate: 0.10 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.15 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.20 },
+                    { nameBn: 'অবশিষ্ট মোট আয়ের উপর', limit: Infinity, rate: 0.25 }
+                ];
+            } else { // 2023-2024
+                slabs = [
+                    { nameBn: `প্রথম ${formatMoneyBangla(totalExempt)} পর্যন্ত (করমুক্ত সীমা)`, limit: totalExempt, rate: 0 },
+                    { nameBn: 'পরবর্তী ১,০০,০০০ টাকা পর্যন্ত', limit: 100000, rate: 0.05 },
+                    { nameBn: 'পরবর্তী ৩,০০,০০০ টাকা পর্যন্ত', limit: 300000, rate: 0.10 },
+                    { nameBn: 'পরবর্তী ৪,০০,০০০ টাকা পর্যন্ত', limit: 400000, rate: 0.15 },
+                    { nameBn: 'পরবর্তী ৫,০০,০০০ টাকা পর্যন্ত', limit: 500000, rate: 0.20 },
+                    { nameBn: 'অবশিষ্ট মোট আয়ের উপর', limit: Infinity, rate: 0.25 }
+                ];
+            }
+
+            if (incomeInput === '' && !e) {
+                document.getElementById('displayTaxPayable').innerText = '৳ ০';
+                document.getElementById('slabContainer').innerHTML = `
+                    <div class="p-8 text-center text-slate-500 text-sm">
+                        আপনার মোট বার্ষিক করযোগ্য আয় ও করদাতার শ্রেণি প্রদান করলে ধাপভিত্তিক বিস্তারিত হিসাব এখানে স্বয়ংক্রিয়ভাবে দেখাবে।
+                    </div>
+                `;
+                document.getElementById('taxAfterRebate').value = '';
+                calculateIT30();
+                return;
+            }
+
+            let remainingIncome = income;
+            let totalTax = 0;
+            let tableRowsHtml = '';
+
+            slabs.forEach((slab) => {
+                if (remainingIncome <= 0 && slab.rate > 0) return;
+
+                const taxableInSlab = slab.limit === Infinity
+                    ? Math.max(0, remainingIncome)
+                    : Math.min(Math.max(0, remainingIncome), slab.limit);
+                const taxInSlab = taxableInSlab * slab.rate;
+                totalTax += taxInSlab;
+                remainingIncome -= taxableInSlab;
+
+                const ratePct = Math.round(slab.rate * 100);
+                const rateLabel = `${toBanglaNumeral(ratePct)}%`;
+
+                tableRowsHtml += `
+                    <tr class="border-t border-slate-100 print-border hover:bg-emerald-50/35 transition duration-150">
+                        <td class="px-5 py-3.5 text-left">
+                            <div class="font-semibold text-slate-800">${slab.nameBn}</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold ${ratePct === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-slate-100 text-slate-700'}">
+                                ${rateLabel}
+                            </span>
+                        </td>
+                        <td class="tabular-nums-strict px-4 py-3.5 text-right font-semibold text-slate-700 whitespace-nowrap">${formatMoneyBangla(taxableInSlab)}</td>
+                        <td class="tabular-nums-strict px-5 py-3.5 text-right font-bold whitespace-nowrap ${taxInSlab > 0 ? 'text-rose-700 print-highlight-tax' : 'text-emerald-700 print-highlight-exempt'}">
+                            ${formatMoneyBangla(taxInSlab)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            currentCalculatedTax = Math.round(totalTax * 100) / 100;
+            document.getElementById('displayTaxPayable').innerText = formatMoneyBangla(currentCalculatedTax);
+
+            document.getElementById('slabContainer').innerHTML = `
+                <table class="w-full text-xs sm:text-sm bg-white">
+                    <thead class="bg-slate-50/90 text-slate-600 text-xs tracking-wide border-b border-slate-200">
+                        <tr>
+                            <th class="px-5 py-3.5 text-left font-bold">কর ধাপ</th>
+                            <th class="px-4 py-3.5 text-center font-bold">কর হার</th>
+                            <th class="px-4 py-3.5 text-right font-bold">করযোগ্য আয়</th>
+                            <th class="px-5 py-3.5 text-right font-bold">প্রদেয় কর</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHtml}
+                    </tbody>
+                    <tfoot class="border-t-2 border-slate-200 print-border bg-slate-50/90 font-bold">
+                        <tr>
+                            <td colspan="2" class="px-5 py-4 text-left text-slate-800">মোট হিসাবকৃত আয়কর</td>
+                            <td class="tabular-nums-strict px-4 py-4 text-right text-slate-800 whitespace-nowrap">${formatMoneyBangla(income)}</td>
+                            <td class="tabular-nums-strict px-5 py-4 text-right text-rose-700 print-highlight-tax whitespace-nowrap text-base">${formatMoneyBangla(currentCalculatedTax)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+
+            // Auto-populate IT-30 gross tax after rebate and immediately auto-calculate all derived values
+            document.getElementById('taxAfterRebate').value = currentCalculatedTax;
+            calculateIT30();
+        }
+
+        // Determine July 1st starting year of the previous fiscal year of Assessment Year
+        function getInterestStartYear(ay) {
+            switch (ay) {
+                case '2026-2027': return 2025;
+                case '2025-2026': return 2024;
+                case '2024-2025': return 2023;
+                case '2023-2024': return 2022;
+                default: return 2025;
+            }
+        }
+
+        // Section 2: Real-Time Auto-Calculation for IT-30 (75% Tax, Shortage of 75%, Interest Part-1 & 2, Remaining after 173, Total Interest & Grand Total)
+        function calculateIT30() {
+            const taxAfterRebate = parseFloat(document.getElementById('taxAfterRebate').value) || 0;
+            const taxPaidAdvance = parseFloat(document.getElementById('taxPaidAdvance').value) || 0;
+            const taxPaidSec173 = parseFloat(document.getElementById('taxPaidSec173').value) || 0;
+
+            // Step 4: 75% of Tax Payable after rebate & surcharge
+            const seventyFivePercentTax = taxAfterRebate * 0.75;
+            document.getElementById('displaySeventyFivePercentTax').innerText = formatMoneyBangla(seventyFivePercentTax);
+
+            // Step 5: Shortage of 75% = 75% of tax payable minus tax paid before
+            const shortageOf75 = seventyFivePercentTax - taxPaidAdvance;
+            const shortageDisplayElem = document.getElementById('displayShortageOf75');
+
+            if (shortageOf75 > 0) {
+                shortageDisplayElem.innerText = formatMoneyBangla(shortageOf75) + ' (ঘাটতি)';
+                shortageDisplayElem.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-rose-700 print-highlight-tax pt-1';
+            } else if (shortageOf75 < 0) {
+                shortageDisplayElem.innerText = formatMoneyBangla(Math.abs(shortageOf75)) + ' (অতিরিক্ত পরিশোধিত)';
+                shortageDisplayElem.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-emerald-700 print-highlight-exempt pt-1';
+            } else {
+                shortageDisplayElem.innerText = '৳ ০ (ঘাটতি নেই)';
+                shortageDisplayElem.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-slate-800 pt-1';
+            }
+
+            // Step 7: Interest Part-1 Calculation (Calculated on positive Shortage of 75%)
+            const it30AY = document.getElementById('it30AssessmentYear').value;
+            const submissionDateStr = document.getElementById('returnSubmissionDate').value;
+            const assessmentDateStr = document.getElementById('assessmentDate').value;
+            const interestDisplay = document.getElementById('displayInterestPart1');
+            const interestNote = document.getElementById('interestBreakdownNote');
+
+            const startYear = getInterestStartYear(it30AY);
+            const startDate = new Date(Date.UTC(startYear, 6, 1)); // July 1st (month index 6)
+            const twoYearEndDate = new Date(Date.UTC(startYear + 2, 6, 1)); // 2 years later July 1st
+            const maxTwoYearDays = Math.round((twoYearEndDate - startDate) / (1000 * 60 * 60 * 24)); // 730 or 731 days
+
+            let interestPart1Amount = 0;
+            let part1Days = 0;
+
+            if (!submissionDateStr) {
+                interestDisplay.innerText = '৳ ০';
+                interestNote.innerText = `শুরুর তারিখ: ${formatBanglaDate(startDate)} | শেষ তারিখ ও মোট দিন হিসাব করতে রিটার্ন দাখিলের তারিখ নির্বাচন করুন।`;
+            } else {
+                const [subY, subM, subD] = submissionDateStr.split('-').map(Number);
+                const submissionDate = new Date(Date.UTC(subY, subM - 1, subD));
+                const endDate = new Date(submissionDate.getTime() - (24 * 60 * 60 * 1000)); // Day before submission
+
+                if (endDate >= startDate) {
+                    part1Days = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                }
+
+                const positiveShortage = shortageOf75 > 0 ? shortageOf75 : 0;
+                interestPart1Amount = positiveShortage * 0.10 * (part1Days / 365);
+
+                interestDisplay.innerText = formatMoneyBangla(interestPart1Amount);
+
+                if (part1Days > 0) {
+                    interestNote.innerHTML = `
+                        সময়কাল: <strong class="text-slate-900">${formatBanglaDate(startDate)}</strong> হতে <strong class="text-slate-900">${formatBanglaDate(endDate)}</strong> পর্যন্ত (রিটার্ন দাখিলের পূর্বদিন) = মোট <strong class="text-amber-800">${toBanglaNumeral(part1Days)} দিন</strong>।<br>
+                        সূত্র: ${formatMoneyBangla(positiveShortage)} × ১০% × (${toBanglaNumeral(part1Days)} / ৩৬৫ দিন)
+                    `;
+                } else {
+                    interestNote.innerText = `রিটার্ন দাখিলের তারিখ (${formatBanglaDate(submissionDate)}) শুরুর তারিখ (${formatBanglaDate(startDate)}) এর পূর্বে বা সমান হওয়ায় প্রযোজ্য দিন ০ দিন।`;
+                }
+            }
+
+            // Step 8: Remaining Tax After u/s 173 Payment = 75% tax - (tax paid before + tax paid under u/s 173)
+            const amountAfter173 = seventyFivePercentTax - (taxPaidAdvance + taxPaidSec173);
+            const after173Display = document.getElementById('displayAmountAfter173');
+
+            if (amountAfter173 > 0) {
+                after173Display.innerText = formatMoneyBangla(amountAfter173) + ' (অবশিষ্ট প্রদেয়)';
+                after173Display.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-rose-700 print-highlight-tax';
+            } else if (amountAfter173 < 0) {
+                after173Display.innerText = formatMoneyBangla(Math.abs(amountAfter173)) + ' (অতিরিক্ত পরিশোধিত)';
+                after173Display.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-emerald-700 print-highlight-exempt';
+            } else {
+                after173Display.innerText = '৳ ০ (পরিশোধিত)';
+                after173Display.className = 'tabular-nums-strict text-xl sm:text-2xl font-extrabold text-slate-800';
+            }
+
+            // Step 9: Interest Part-2 Calculation (Return Submission Date to Assessment Date on positive remaining tax after u/s 173)
+            // Combined Part-1 + Part-2 duration capped at maximum 2 years (sacrificing excess days from Part-2)
+            const interestPart2Display = document.getElementById('displayInterestPart2');
+            const interestPart2Note = document.getElementById('interestPart2BreakdownNote');
+            let interestPart2Amount = 0;
+
+            if (!submissionDateStr || !assessmentDateStr) {
+                interestPart2Display.innerText = '৳ ০';
+                interestPart2Note.innerText = 'সুদ অংশ-২ গণনার জন্য রিটার্ন দাখিলের তারিখ ও কর নির্ধারণের তারিখ উভয়ই নির্বাচন করুন।';
+            } else {
+                const [subY, subM, subD] = submissionDateStr.split('-').map(Number);
+                const submissionDate = new Date(Date.UTC(subY, subM - 1, subD));
+
+                const [assY, assM, assD] = assessmentDateStr.split('-').map(Number);
+                const assessmentDate = new Date(Date.UTC(assY, assM - 1, assD));
+
+                const diffMs = assessmentDate.getTime() - submissionDate.getTime();
+                const rawPart2Days = diffMs > 0 ? Math.round(diffMs / (1000 * 60 * 60 * 24)) : 0;
+
+                // Enforce 2-year combined maximum cap across Part-1 and Part-2
+                const remainingCapDays = Math.max(0, maxTwoYearDays - part1Days);
+                const effectivePart2Days = Math.min(rawPart2Days, remainingCapDays);
+                const isCapped = rawPart2Days > remainingCapDays;
+
+                const positiveAfter173 = amountAfter173 > 0 ? amountAfter173 : 0;
+                interestPart2Amount = positiveAfter173 * 0.10 * (effectivePart2Days / 365);
+
+                interestPart2Display.innerText = formatMoneyBangla(interestPart2Amount);
+
+                if (rawPart2Days > 0) {
+                    const capMessage = isCapped
+                        ? `<br><span class="text-amber-800 font-medium">দ্রষ্টব্য: সুদ অংশ-১ (${toBanglaNumeral(part1Days)} দিন) ও অংশ-২ (${toBanglaNumeral(rawPart2Days)} দিন) মিলিয়ে সর্বোচ্চ ২ বছর (${toBanglaNumeral(maxTwoYearDays)} দিন) সীমা প্রযোজ্য হওয়ায় অংশ-২ এর জন্য <strong>${toBanglaNumeral(effectivePart2Days)} দিন</strong> গণনা করা হয়েছে।</span>`
+                        : '';
+                    interestPart2Note.innerHTML = `
+                        সময়কাল: <strong class="text-slate-900">${formatBanglaDate(submissionDate)}</strong> (রিটার্ন দাখিল) হতে <strong class="text-slate-900">${formatBanglaDate(assessmentDate)}</strong> (কর নির্ধারণ) পর্যন্ত = প্রকৃত <strong class="text-slate-800">${toBanglaNumeral(rawPart2Days)} দিন</strong> | প্রযোজ্য: <strong class="text-orange-800">${toBanglaNumeral(effectivePart2Days)} দিন</strong>।${capMessage}<br>
+                        সূত্র: ${formatMoneyBangla(positiveAfter173)} × ১০% × (${toBanglaNumeral(effectivePart2Days)} / ৩৬৫ দিন)
+                    `;
+                } else {
+                    interestPart2Note.innerText = `কর নির্ধারণের তারিখ (${formatBanglaDate(assessmentDate)}) রিটার্ন দাখিলের তারিখের (${formatBanglaDate(submissionDate)}) পূর্বে বা সমান হওয়ায় প্রযোজ্য দিন ০ দিন।`;
+                }
+            }
+
+            // Step 10(a): Total Interest Summary (Interest Part-1 + Interest Part-2)
+            const totalInterest = interestPart1Amount + interestPart2Amount;
+            document.getElementById('displayTotalInterest').innerText = formatMoneyBangla(totalInterest);
+            document.getElementById('totalInterestFormulaNote').innerText = `সুদ অংশ-১ (${formatMoneyBangla(interestPart1Amount)}) + সুদ অংশ-২ (${formatMoneyBangla(interestPart2Amount)})`;
+
+            // Step 10(b): Grand Total (Remaining Tax After u/s 173 + Total Interest)
+            const grandTotal = amountAfter173 + totalInterest;
+            const grandTotalDisplay = document.getElementById('displayGrandTotal');
+            const after173Formatted = amountAfter173 < 0 ? `-${formatMoneyBangla(Math.abs(amountAfter173))}` : formatMoneyBangla(amountAfter173);
+            document.getElementById('grandTotalFormulaNote').innerText = `ধারা ১৭৩ পরবর্তী অবশিষ্ট কর (${after173Formatted}) + সর্বমোট সুদ (${formatMoneyBangla(totalInterest)})`;
+
+            if (grandTotal > 0) {
+                grandTotalDisplay.innerText = formatMoneyBangla(grandTotal) + ' (সর্বমোট প্রদেয়)';
+                grandTotalDisplay.className = 'tabular-nums-strict text-2xl sm:text-3xl font-extrabold text-emerald-300 print-highlight-tax tracking-tight';
+            } else if (grandTotal < 0) {
+                grandTotalDisplay.innerText = formatMoneyBangla(Math.abs(grandTotal)) + ' (ফেরতযোগ্য)';
+                grandTotalDisplay.className = 'tabular-nums-strict text-2xl sm:text-3xl font-extrabold text-amber-300 print-highlight-exempt tracking-tight';
+            } else {
+                grandTotalDisplay.innerText = '৳ ০';
+                grandTotalDisplay.className = 'tabular-nums-strict text-2xl sm:text-3xl font-extrabold text-white tracking-tight';
+            }
+        }
+
+        window.onload = function() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            calculateIT30();
+        };
+    </script>
+</body>
+</html>
