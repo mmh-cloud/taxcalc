@@ -173,6 +173,13 @@
                 background-color: #F5ECD8 !important;
             }
         }
+
+        /* Larger text on screen (about 12% bigger); print size is unchanged */
+        @media screen {
+            html { font-size: 112.5%; }
+            .text-\[10px\] { font-size: 12px !important; }
+            .text-\[11px\] { font-size: 13px !important; }
+        }
     </style>
     <script>
         tailwind.config = {
