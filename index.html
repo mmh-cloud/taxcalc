@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description" content="বাংলাদেশ আয়কর ক্যালকুলেটর এবং স্বয়ংক্রিয় আইটি-৩০ (IT-30) হিসাব সহায়িকা — ধাপভিত্তিক কর, ৭৫% ঘাটতি, ধারা ১৭৩ ও সরল সুদের হিসাব।">
-    <meta name="theme-color" content="#022C22">
+    <meta name="theme-color" content="#380F16">
     <!-- Open Graph / GitHub Pages Social Preview Metadata -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="বাংলাদেশ আয়কর ও আইটি-৩০ ক্যালকুলেটর">
@@ -25,8 +25,8 @@
         :root {
             --surface-bg: #F8FAFC;
             --card-bg: #FFFFFF;
-            --emerald-deep: #064E3B;
-            --emerald-primary: #059669;
+            --emerald-deep: #561822;
+            --emerald-primary: #8C2F3F;
         }
 
         body {
@@ -84,6 +84,18 @@
 
         /* Custom print stylesheet for clean PDF & paper reports */
         @media print {
+            /* Dark total card prints on a light background, so use dark text */
+            .grand-total-card span, .grand-total-card dd {
+                color: #0F172A !important;
+            }
+            .grand-total-card dl > div, .grand-total-card dl + div {
+                border-color: #CBD5E1 !important;
+            }
+            /* Single-section printing */
+            body.print-tax #it30,
+            body.print-it30 #income-tax-section {
+                display: none !important;
+            }
             body {
                 background: #FFFFFF !important;
                 color: #0F172A !important;
@@ -117,7 +129,7 @@
                 color: #BE123C !important;
             }
             .print-highlight-exempt {
-                color: #047857 !important;
+                color: #7C2634 !important;
             }
             input, select {
                 border: none !important;
@@ -126,6 +138,39 @@
                 padding: 0 !important;
                 appearance: none !important;
                 box-shadow: none !important;
+            }
+        }
+
+        /* Maroon and cream theme (screen only, so print output is unchanged) */
+        @media screen {
+            body {
+                background: linear-gradient(180deg, #F8F1E2 0, #F8F1E2 100%) !important;
+            }
+            .hero-header {
+                border-bottom: 4px solid #D9B36A !important;
+            }
+            section.print-card {
+                border-top: 4px solid #6E1F2C;
+                border-radius: 20px;
+                box-shadow: 0 18px 40px -22px rgba(86, 24, 34, 0.3);
+            }
+            section#it30 {
+                border-top-color: #A97F2F;
+            }
+            input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+                outline: 3px solid #D9B36A;
+                outline-offset: 2px;
+            }
+            /* Gold button in the heading keeps dark, readable text */
+            .hero-header button {
+                background: #D9B36A !important;
+                color: #380F16 !important;
+            }
+            section.print-card, section.print-card .bg-white {
+                background-color: #FFFCF4 !important;
+            }
+            section.print-card .bg-slate-50 {
+                background-color: #F5ECD8 !important;
             }
         }
     </style>
@@ -139,10 +184,11 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
+                        emerald: {50:'#FAF0EE',100:'#F3DEDB',200:'#EBCBC0',300:'#F0D9A8',400:'#D9B36A',500:'#A8485A',600:'#8C2F3F',700:'#7C2634',800:'#6E1F2C',900:'#561822',950:'#380F16'},
                         emeraldDeep: {
-                            800: '#065F46',
-                            900: '#064E3B',
-                            950: '#022C22',
+                            800: '#6E1F2C',
+                            900: '#561822',
+                            950: '#380F16',
                         }
                     },
                     boxShadow: {
@@ -184,7 +230,7 @@
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
                         <span>IT-30</span>
                     </a>
-                    <button type="button" onclick="window.print()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-300 text-emeraldDeep-950 font-bold text-xs shadow-lg shadow-emerald-950/30 transition duration-200 cursor-pointer">
+                    <button type="button" onclick="printReport('all')" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-300 text-emeraldDeep-950 font-bold text-xs shadow-lg shadow-emerald-950/30 transition duration-200 cursor-pointer">
                         <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
                         <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
                     </button>
@@ -210,7 +256,7 @@
                 </div>
 
                 <div class="no-print flex items-center gap-2 w-full sm:w-auto">
-                    <button type="button" onclick="window.print()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 text-slate-700 hover:text-emerald-800 bg-slate-50 hover:bg-emerald-50/80 rounded-xl border border-slate-200 hover:border-emerald-300 transition duration-200 cursor-pointer" title="প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
+                    <button type="button" onclick="printReport('tax')" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 text-slate-700 hover:text-emerald-800 bg-slate-50 hover:bg-emerald-50/80 rounded-xl border border-slate-200 hover:border-emerald-300 transition duration-200 cursor-pointer" title="প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
                         <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-600"></i>
                         <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
                     </button>
@@ -274,7 +320,7 @@
                     <!-- Total Annual Taxable Income Input -->
                     <div class="space-y-2">
                         <label for="totalIncome" class="block text-sm font-semibold text-slate-800">
-                            মোট বার্ষিক করযোগ্য আয়
+                            মোট বার্ষিক করযোগ্য আয় (অব্যাহতিপ্রাপ্ত অংশ বাদ দিয়ে)
                         </label>
                         <div class="relative rounded-xl">
                             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-emerald-700 font-bold text-base">
@@ -315,7 +361,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
                     <div class="print-card-inner bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 transition duration-200 hover:border-slate-300">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-500">মোট বার্ষিক করযোগ্য আয়</span>
+                            <span class="text-xs font-semibold text-slate-500">মোট বার্ষিক করযোগ্য আয় (অব্যাহতিপ্রাপ্ত অংশ বাদ দিয়ে)</span>
                         </div>
                         <div id="displayTotalIncome" class="tabular-nums-strict text-xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 sm:mt-2 tracking-tight break-words">৳ ০</div>
                     </div>
@@ -497,7 +543,7 @@
                     <div class="print-card-inner bg-slate-50 border border-slate-200/90 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition duration-200 hover:border-slate-300">
                         <div class="space-y-0.5">
                             <span class="text-sm font-bold text-slate-800 block">
-                                ৮. ধারা ১৭৩ পরিশোধের পর অবশিষ্ট কর
+                                ৮. ধারা ১৭৩ পরিশোধের পর ৭৫% এর তুলনায় ঘাটতি
                             </span>
                             <span class="text-xs text-slate-500 block">প্রদেয় করের ৭৫% পরিমাণ থেকে পূর্বেই পরিশোধিত কর ও ধারা ১৭৩ অনুযায়ী প্রদত্ত করের সমষ্টি বাদ দিয়ে নির্ণীত</span>
                         </div>
@@ -544,15 +590,34 @@
 
                 <!-- 10(b). Grand Total Summary -->
                 <div>
-                    <div class="print-card-inner bg-gradient-to-r from-emeraldDeep-950 via-emeraldDeep-900 to-slate-900 border border-emerald-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
-                        <div class="space-y-1">
-                            <span class="text-base font-bold text-white block">
-                                সর্বমোট প্রদেয় / গ্র্যান্ড টোটাল <span class="text-xs text-emerald-300 font-normal ml-1">(অবশিষ্ট কর ও সর্বমোট সুদের সমষ্টি)</span>
-                            </span>
-                            <span id="grandTotalFormulaNote" class="text-xs text-emerald-100/80 block">ধারা ১৭৩ পরবর্তী অবশিষ্ট কর (৳ ০) + সর্বমোট সুদ (৳ ০)</span>
-                        </div>
-                        <div id="displayGrandTotal" class="tabular-nums-strict text-xl sm:text-3xl font-extrabold text-emerald-300 print-highlight-tax tracking-tight break-words">
-                            ৳ ০
+                    <div class="print-card-inner grand-total-card bg-gradient-to-br from-emeraldDeep-950 via-emeraldDeep-900 to-slate-900 border border-emerald-800 rounded-2xl p-5 sm:p-6 shadow-lg">
+                        <span class="block text-base sm:text-lg font-bold text-white">সর্বমোট প্রদেয়</span>
+                        <dl class="mt-2 divide-y divide-white/10">
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="min-w-0">
+                                    <span class="block text-sm font-semibold text-white">অবশিষ্ট কর</span>
+                                    <span class="block text-[11px] sm:text-xs text-emerald-200/70">প্রদেয় কর − পূর্বে পরিশোধিত কর − ধারা ১৭৩ অনুযায়ী প্রদত্ত কর</span>
+                                </dt>
+                                <dd id="grandBalanceTax" class="tabular-nums-strict text-sm sm:text-base font-semibold text-emerald-100 whitespace-nowrap">৳ ০</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="min-w-0">
+                                    <span class="block text-sm font-semibold text-white">সুদ অংশ-১</span>
+                                </dt>
+                                <dd id="grandInterest1" class="tabular-nums-strict text-sm sm:text-base font-semibold text-emerald-100 whitespace-nowrap">৳ ০</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="min-w-0">
+                                    <span class="block text-sm font-semibold text-white">সুদ অংশ-২</span>
+                                </dt>
+                                <dd id="grandInterest2" class="tabular-nums-strict text-sm sm:text-base font-semibold text-emerald-100 whitespace-nowrap">৳ ০</dd>
+                            </div>
+                        </dl>
+                        <div class="mt-1 pt-4 border-t-2 border-emerald-400/40 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-emerald-200">মোট</span>
+                            <div id="displayGrandTotal" class="tabular-nums-strict text-2xl sm:text-3xl font-extrabold text-emerald-300 print-highlight-tax tracking-tight break-words">
+                                ৳ ০
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -563,7 +628,7 @@
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span>পুনরায় সেট করুন</span>
                     </button>
-                    <button type="button" onclick="window.print()" class="py-3 px-6 bg-gradient-to-r from-emeraldDeep-900 via-emerald-800 to-emerald-700 hover:from-emerald-800 hover:to-emerald-600 text-white font-semibold rounded-xl shadow-md shadow-emerald-900/15 hover:shadow-lg hover:shadow-emerald-900/20 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]" title="হিসাব প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
+                    <button type="button" onclick="printReport('it30')" class="py-3 px-6 bg-gradient-to-r from-emeraldDeep-900 via-emerald-800 to-emerald-700 hover:from-emerald-800 hover:to-emerald-600 text-white font-semibold rounded-xl shadow-md shadow-emerald-900/15 hover:shadow-lg hover:shadow-emerald-900/20 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]" title="হিসাব প্রিন্ট বা পিডিএফ সংরক্ষণ করুন">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>প্রিন্ট / পিডিএফ সংরক্ষণ</span>
                     </button>
@@ -951,11 +1016,14 @@
             document.getElementById('displayTotalInterest').innerText = formatMoneyBangla(totalInterest);
             document.getElementById('totalInterestFormulaNote').innerText = `সুদ অংশ-১ (${formatMoneyBangla(interestPart1Amount)}) + সুদ অংশ-২ (${formatMoneyBangla(interestPart2Amount)})`;
 
-            // Step 10(b): Grand Total (Remaining Tax After u/s 173 + Total Interest)
-            const grandTotal = amountAfter173 + totalInterest;
+            // Step 10(b): Grand Total = (Row 2 - Row 3 - Row 6(kha)) + Row 7 + Row 9
+            const balanceTax = taxAfterRebate - taxPaidAdvance - taxPaidSec173;
+            const grandTotal = balanceTax + interestPart1Amount + interestPart2Amount;
             const grandTotalDisplay = document.getElementById('displayGrandTotal');
-            const after173Formatted = amountAfter173 < 0 ? `-${formatMoneyBangla(Math.abs(amountAfter173))}` : formatMoneyBangla(amountAfter173);
-            document.getElementById('grandTotalFormulaNote').innerText = `ধারা ১৭৩ পরবর্তী অবশিষ্ট কর (${after173Formatted}) + সর্বমোট সুদ (${formatMoneyBangla(totalInterest)})`;
+            const balanceFormatted = balanceTax < 0 ? `-${formatMoneyBangla(Math.abs(balanceTax))}` : formatMoneyBangla(balanceTax);
+            document.getElementById('grandBalanceTax').innerText = balanceFormatted;
+            document.getElementById('grandInterest1').innerText = formatMoneyBangla(interestPart1Amount);
+            document.getElementById('grandInterest2').innerText = formatMoneyBangla(interestPart2Amount);
 
             if (grandTotal > 0) {
                 grandTotalDisplay.innerText = formatMoneyBangla(grandTotal) + ' (সর্বমোট প্রদেয়)';
@@ -968,6 +1036,16 @@
                 grandTotalDisplay.className = 'tabular-nums-strict text-2xl sm:text-3xl font-extrabold text-white tracking-tight';
             }
         }
+
+        // Print / PDF: 'all' = both sections, 'tax' = tax calculation only, 'it30' = IT-30 only
+        function printReport(mode) {
+            document.body.classList.remove('print-tax', 'print-it30');
+            if (mode !== 'all') document.body.classList.add('print-' + mode);
+            window.print();
+        }
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('print-tax', 'print-it30');
+        });
 
         window.onload = function() {
             if (window.lucide) {
